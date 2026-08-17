@@ -1,0 +1,50 @@
+import uuid
+from datetime import datetime
+
+from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, declared_attr
+import re
+
+
+class DateTimeMixin:
+    create_at: Mapped[datetime] = mapped_column(default=datetime.now())
+    update_at: Mapped[datetime] = mapped_column(default=datetime.now(), onupdate=datetime.now())
+
+
+# class UUIDMixin:
+#     id: Mapped[uuid.uuid4] = mapped_column(primary_key=True, autoincrement=True)
+
+
+class IDMixin:
+    id: Mapped[int] = mapped_column(primary_key=True, autoincrement=True)
+
+
+class Base(DeclarativeBase):
+
+    @declared_attr
+    def __tablename__(cls):
+        return re.sub(
+            r"(?<!^)(?=[A-Z])",
+            "_",
+            cls.__name__
+        ).lower()
+
+    def __repr__(self):
+        """
+        <ClassName(id=<int>)>
+        """
+        return (
+            f"<{self.__class__.__name__}"
+            f"(id={getattr(self, 'id', None)})>"
+        )
+
+
+class Users(Base, DateTimeMixin, IDMixin):
+    username: Mapped[str] = mapped_column(nullable=False)
+
+
+class Courses(Base, DateTimeMixin, IDMixin):
+    title: Mapped[str] = mapped_column(nullable=False)
+    description: Mapped[str | None] = mapped_column(nullable=True)
+
+
+
