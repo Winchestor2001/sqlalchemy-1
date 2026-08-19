@@ -24,7 +24,7 @@ class Orm_db:
         Base.metadata.create_all(engine)
 
     @staticmethod
-    def create(user_username: str):
+    def create_user(user_username: str):
         with make_session() as session:
             user = Users(
                 username=user_username
@@ -38,14 +38,14 @@ class Orm_db:
             print(user.username)
 
     @staticmethod
-    def get_all():
+    def get_all_user():
         with make_session() as session:
             query = select(Users)
             result = session.execute(query)
             print(result.scalars().all())
 
     @staticmethod
-    def get_by_id(user_id: int):
+    def get_by_id_user(user_id: int):
         with make_session() as session:
             query = select(Users).where(Users.id == user_id)
             result = session.execute(query)
@@ -54,9 +54,9 @@ class Orm_db:
 
 
 db_orm = Orm_db(recreate=False)
-# db_orm.create(user_username="tony")
-# db_orm.get_all()
-db_orm.get_by_id(3)
+# db_orm.create_user(user_username="tony")
+# db_orm.get_all_user()
+db_orm.get_by_id_user(3)
 
 
 
