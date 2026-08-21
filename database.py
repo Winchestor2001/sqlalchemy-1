@@ -1,19 +1,17 @@
-from sqlalchemy import create_engine, select
-from sqlalchemy.orm import Session, sessionmaker
+from sqlalchemy import create_engine, select, update, delete, and_, or_
+from sqlalchemy.orm import sessionmaker, Session
 from config import settings
-from models import Base, Users
-
+from models import Base, Users, Courses, Teacher
+from schemas import UserDetail
 
 engine = create_engine(
     url=settings.postgres_dsn,
-    echo=True,
-    pool_size=5,
-    max_overflow=10
+    echo=True
 )
 
 make_session = sessionmaker(
     bind=engine,
-    expire_on_commit=False,
+    expire_on_commit=False
 )
 
 
@@ -24,40 +22,108 @@ class Orm_db:
         Base.metadata.create_all(engine)
 
     @staticmethod
-    def create_user(user_username: str):
+    def create_users(user_username: str):
         with make_session() as session:
             user = Users(
                 username=user_username
             )
+        session.add(user)
+        session.commit()
+        session.refresh(user)
 
-            session.add(user)
-            session.commit()
-            # session.refresh(user)
-
-            print(user.id)
-            print(user.username)
+        print(user.id)
+        print(user.username)
 
     @staticmethod
-    def get_all_user():
+    def get_all_users():
         with make_session() as session:
             query = select(Users)
+            result = session.execute(query)
+
+            for user in result.scalars():
+                print(user.id)
+                print(user.username)
+                print("===========")
+
+    @staticmethod
+    def get_by_users_id(user_id: int):
+        with make_session() as session:
+            query = select(Users).where(Users.id == user_id)
+            result = session.execute(query)
+            data = UserDetail.model_validate(result.scalar(), from_attributes=True)
+            print(data)
+            print(data.id)
+            print(data.username)
+
+    @staticmethod
+    def update_user(user_id: int, username: str):
+        with make_session() as session:
+            stmt = update(Users).where(Users.id == user_id).values(username=username)
+            session.execute(stmt)
+            session.commit()
+
+    @staticmethod
+    def delete_user(user_id: int):
+        with make_session() as session:
+            stmt = delete(Users).where(Users.id == user_id)
+            # stmt = delete(Users).where(and_(Users.id == user_id, Users.username == ""))
+            session.execute(stmt)
+            session.commit()
+
+    @staticmethod
+    def create_courses(title_name: str, malumot: str | None = None):
+        with make_session() as session:
+            yangi_kurs = Courses(title=title_name, descripthion=malumot)
+            session.add(yangi_kurs)
+            session.commit()
+            session.refresh(yangi_kurs)
+
+        print(f"Kurs ID: {yangi_kurs.id}")
+        print(f"Kurs Title: {yangi_kurs.title}")
+
+    @staticmethod
+    def get_all_courses():
+        with make_session() as session:
+            query = select(Courses)
             result = session.execute(query)
             print(result.scalars().all())
 
     @staticmethod
-    def get_by_id_user(user_id: int):
+    def get_by_courses_id(courses_id: int):
         with make_session() as session:
-            query = select(Users).where(Users.id == user_id)
+            query = select(Courses).where(Courses.id == courses_id)
             result = session.execute(query)
-            print(result.scalar().username)
+            print(result.scalar())
 
+    @staticmethod
+    def create_teachers(name: str, experience: int, monthly_salary: int):
+        with make_session() as session:
+            new_teachers = Teacher(full_name=name, exp=experience, salary=monthly_salary)
+            session.add(new_teachers)
+            session.commit()
+            session.refresh(new_teachers)
+
+        print(new_teachers.id)
+        print(new_teachers.full_name)
+
+    @staticmethod
+    def get_all_teachers():
+        with make_session() as session:
+            query = select(Teacher)
+            result = session.execute(query)
+            print(result.scalars().all())
+
+    @staticmethod
+    def get_teacher_by_id(teacher_id: int):
+        with make_session() as session:
+            query = select(Teacher).where(Teacher.id == teacher_id)
+            result = session.execute(query)
+            print(result.scalar())
 
 
 db_orm = Orm_db(recreate=False)
-# db_orm.create_user(user_username="tony")
-# db_orm.get_all_user()
-db_orm.get_by_id_user(3)
-
-
-
-
+# db_orm.create_users(user_username="Tony")
+db_orm.get_all_users()
+db_orm.update_user(1, "Rano")
+db_orm.get_all_users()
+# db_orm.get_by_users_id(1)

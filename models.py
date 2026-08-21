@@ -47,4 +47,10 @@ class Courses(Base, DateTimeMixin, IDMixin):
     description: Mapped[str | None] = mapped_column(nullable=True)
 
 
+class Teacher(Base):
+    id: Mapped[int] = mapped_column(primary_key=True, autoincrement=True)
+    full_name: Mapped[str] = mapped_column(nullable=False)
+    exp: Mapped[int] = mapped_column(nullable=False)
+    salary: Mapped[int] = mapped_column(nullable=False)
+
 
