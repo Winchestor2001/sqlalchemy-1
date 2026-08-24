@@ -1,5 +1,5 @@
 from sqlalchemy import create_engine, select, update, delete, and_, or_
-from sqlalchemy.orm import sessionmaker, Session
+from sqlalchemy.orm import sessionmaker, Session, selectinload, joinedload
 from config import settings
 from models import Base, Users, Courses, Teacher
 from schemas import UserDetail
@@ -91,7 +91,9 @@ class Orm_db:
     @staticmethod
     def get_by_courses_id(course_id: int):
         with make_session() as session:
-            query = select(Courses).where(Courses.id == course_id)
+            query = select(Courses).where(Courses.id == course_id).options(
+                joinedload(Courses.teacher)
+            )
             result = session.execute(query)
             course_data = result.scalar()
             print(course_data.title)
@@ -147,4 +149,4 @@ db_orm = Orm_db(recreate=False)
 # )
 
 # db_orm.get_all_courses()
-db_orm.get_by_courses_id(course_id=2)
+# db_orm.get_by_courses_id(course_id=2)

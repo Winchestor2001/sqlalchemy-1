@@ -38,9 +38,15 @@ class Base(DeclarativeBase):
             f"(id={getattr(self, 'id', None)})>"
         )
 
+class UserToCourse(Base):
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id"), primary_key=True)
+    course_id: Mapped[int] = mapped_column(ForeignKey("courses.id"), primary_key=True)
+
 
 class Users(Base, DateTimeMixin, IDMixin):
     username: Mapped[str] = mapped_column(nullable=False)
+
+    course: Mapped[list["Courses"]] = relationship(back_populates="user", secondary="user_to_course")
 
 
 class Courses(Base, DateTimeMixin, IDMixin):
@@ -49,6 +55,8 @@ class Courses(Base, DateTimeMixin, IDMixin):
 
     teacher_id: Mapped[int] = mapped_column(ForeignKey("teacher.id"))
     teacher: Mapped["Teacher"] = relationship(back_populates="courses")
+
+    user: Mapped[list["Users"]] = relationship(back_populates="course", secondary="user_to_course")
 
 
 class Teacher(Base):
