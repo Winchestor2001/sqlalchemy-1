@@ -1,7 +1,8 @@
 import uuid
 from datetime import datetime
 
-from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, declared_attr
+from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, declared_attr, relationship
+from sqlalchemy import ForeignKey
 import re
 
 
@@ -46,6 +47,9 @@ class Courses(Base, DateTimeMixin, IDMixin):
     title: Mapped[str] = mapped_column(nullable=False)
     description: Mapped[str | None] = mapped_column(nullable=True)
 
+    teacher_id: Mapped[int] = mapped_column(ForeignKey("teacher.id"))
+    teacher: Mapped["Teacher"] = relationship(back_populates="courses")
+
 
 class Teacher(Base):
     id: Mapped[int] = mapped_column(primary_key=True, autoincrement=True)
@@ -53,4 +57,5 @@ class Teacher(Base):
     exp: Mapped[int] = mapped_column(nullable=False)
     salary: Mapped[int] = mapped_column(nullable=False)
 
+    courses: Mapped[list["Courses"]] = relationship(back_populates="teacher")
 

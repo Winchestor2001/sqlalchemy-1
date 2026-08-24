@@ -71,9 +71,9 @@ class Orm_db:
             session.commit()
 
     @staticmethod
-    def create_courses(title_name: str, malumot: str | None = None):
+    def create_courses(teacher_id: int, title_name: str, description: str | None = None):
         with make_session() as session:
-            yangi_kurs = Courses(title=title_name, descripthion=malumot)
+            yangi_kurs = Courses(teacher_id=teacher_id, title=title_name, description=description)
             session.add(yangi_kurs)
             session.commit()
             session.refresh(yangi_kurs)
@@ -89,11 +89,14 @@ class Orm_db:
             print(result.scalars().all())
 
     @staticmethod
-    def get_by_courses_id(courses_id: int):
+    def get_by_courses_id(course_id: int):
         with make_session() as session:
-            query = select(Courses).where(Courses.id == courses_id)
+            query = select(Courses).where(Courses.id == course_id)
             result = session.execute(query)
-            print(result.scalar())
+            course_data = result.scalar()
+            print(course_data.title)
+            print(course_data.teacher.full_name)
+            print(course_data.teacher.salary)
 
     @staticmethod
     def create_teachers(name: str, experience: int, monthly_salary: int):
@@ -123,7 +126,25 @@ class Orm_db:
 
 db_orm = Orm_db(recreate=False)
 # db_orm.create_users(user_username="Tony")
-db_orm.get_all_users()
-db_orm.update_user(1, "Rano")
-db_orm.get_all_users()
+# db_orm.get_all_users()
+# db_orm.update_user(1, "Rano")
+# db_orm.get_all_users()
 # db_orm.get_by_users_id(1)
+# db_orm.create_teachers(
+#     name="Tolibjon",
+#     experience=400,
+#     monthly_salary=60
+# )
+# db_orm.create_courses(
+#     title_name="Matematika",
+#     teacher_id=1,
+#     description=None
+# )
+# db_orm.create_courses(
+#     title_name="Fizika",
+#     teacher_id=1,
+#     description="Enshtain"
+# )
+
+# db_orm.get_all_courses()
+db_orm.get_by_courses_id(course_id=2)
